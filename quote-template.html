@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旅遊報價單 Travel Quote</title>
+<style>
+  body { font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; color: #222; }
+  h1 { margin-bottom: 4px; }
+  .sub { color: #666; margin-top: 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+  label { font-size: 13px; color: #555; display: block; }
+  input { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th, td { border-bottom: 1px solid #eee; padding: 6px; text-align: left; }
+  td input { border: none; border-bottom: 1px dashed #ccc; border-radius: 0; }
+  .num { text-align: right; }
+  .totals { margin-top: 16px; text-align: right; line-height: 1.8; }
+  .totals strong { font-size: 18px; }
+  button { padding: 8px 14px; border: 0; border-radius: 6px; background: #2b6cb0; color: #fff; font-size: 14px; cursor: pointer; margin-right: 8px; }
+  button.secondary { background: #e2e8f0; color: #222; }
+  .del { background: none; color: #c53030; padding: 0 4px; }
+  @media print { button, .del { display: none; } input { border: none; } }
+</style>
+</head>
+<body>
+  <h1>旅遊報價單</h1>
+  <p class="sub">Travel Quotation</p>
+
+  <div class="grid">
+    <div><label>客戶姓名 Customer</label><input id="customer"></div>
+    <div><label>報價日期 Date</label><input id="date" type="date"></div>
+    <div><label>行程名稱 Trip</label><input id="trip"></div>
+    <div><label>人數 Travelers</label><input id="pax" type="number" min="1" value="1"></div>
+  </div>
+
+  <table>
+    <thead><tr><th>項目 Item</th><th class="num">單價 Price</th><th class="num">數量 Qty</th><th class="num">小計</th><th></th></tr></thead>
+    <tbody id="items"></tbody>
+  </table>
+  <p><button class="secondary" onclick="addRow()">＋ 新增項目</button></p>
+
+  <div class="totals">
+    <div>總價 Total：<strong id="total">0</strong></div>
+    <div>訂金比例 Deposit %：<input id="depPct" type="number" value="30" style="width:70px;display:inline-block"> %</div>
+    <div>訂金 Deposit：<span id="deposit">0</span></div>
+    <div>尾款 Balance：<span id="balance">0</span></div>
+  </div>
+
+  <p><button onclick="window.print()">列印 / 存成 PDF</button></p>
+
+<script>
+  const fmt = n => Math.round(n).toLocaleString();
+  function addRow(name = '', price = '', qty = 1) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><input value="${name}"></td>
+      <td><input class="num" type="number" value="${price}"></td>
+      <td><input class="num" type="number" value="${qty}" style="width:60px"></td>
+      <td class="num sub-total">0</td>
+      <td><button class="del" onclick="this.closest('tr').remove();calc()">✕</button></td>`;
+    document.getElementById('items').appendChild(tr);
+    calc();
+  }
+  function calc() {
+    let total = 0;
+    document.querySelectorAll('#items tr').forEach(tr => {
+      const [, p, q] = tr.querySelectorAll('input');
+      const s = (+p.value || 0) * (+q.value || 0);
+      tr.querySelector('.sub-total').textContent = fmt(s);
+      total += s;
+    });
+    const dep = total * (+document.getElementById('depPct').value || 0) / 100;
+    document.getElementById('total').textContent = fmt(total);
+    document.getElementById('deposit').textContent = fmt(dep);
+    document.getElementById('balance').textContent = fmt(total - dep);
+  }
+  document.addEventListener('input', calc);
+  document.getElementById('date').valueAsDate = new Date();
+  addRow('機票 Flight', '', 1);
+  addRow('住宿 Hotel', '', 1);
+  addRow('當地交通 Transport', '', 1);
+</script>
+</body>
+</html>
